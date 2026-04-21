@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Notas</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="header">
+    <h1>📊 Mis Notas</h1>
+    <span class="user-badge">ESTUDIANTE</span>
+  </header>
+
+  <div class="container">
+
+    <aside class="sidebar">
+      <ul>
+        <li><a href="index.html"><span class="icon">🏠</span> Cursos</a></li>
+        <li><a href="estudiante.html" class="active"><span class="icon">📊</span> Mis Notas</a></li>
+        <li><a href="ranking.html"><span class="icon">🏆</span> Ranking</a></li>
+        <li><a href="notas.html"><span class="icon">✏️</span> Registrar Notas</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <h2>Mis Notas</h2>
+      <p class="page-subtitle">Consulta tus notas y nota final ponderada por curso.</p>
+
+      <!-- Selector de estudiante y curso -->
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
+        <div style="flex:1; min-width:200px;">
+          <label style="font-size:13px; font-weight:600; color:#374151; display:block; margin-bottom:6px;">Estudiante</label>
+          <select id="filtroEstudiante" style="width:100%; padding:10px; border:1.5px solid #e2e8f0; border-radius:8px; font-size:14px;">
+            <option value="Brayan Parra">Brayan Parra</option>
+            <option value="Nicolas Diaz">Nicolas Diaz</option>
+            <option value="Edwar Valencia">Edwar Valencia</option>
+            <option value="Yeferson Ruiz">Yeferson Ruiz</option>
+          </select>
+        </div>
+        <div style="flex:1; min-width:200px;">
+          <label style="font-size:13px; font-weight:600; color:#374151; display:block; margin-bottom:6px;">Curso</label>
+          <select id="filtroCurso" style="width:100%; padding:10px; border:1.5px solid #e2e8f0; border-radius:8px; font-size:14px;">
+            <option value="ISW-01">Ingeniería de Software</option>
+            <option value="BD-02">Bases de Datos</option>
+            <option value="PW-03">Programación Web</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabla de notas -->
+      <div id="tablaNotas"></div>
+
+      <!-- Nota final -->
+      <div id="notaFinalCard"></div>
+
+    </main>
+
+  </div>
+
+  <script>
+    const CURSOS_PESOS = {
+      "ISW-01": {
+        nombre: "Ingeniería de Software",
+        evaluaciones: [
+          { nombre: "Parcial 1", peso: 30 },
+          { nombre: "Talleres", peso: 30 },
+          { nombre: "Proyecto Final", peso: 40 }
+        ]
+      },
+      "BD-02": {
+        nombre: "Bases de Datos",
+        evaluaciones: [
+          { nombre: "Parcial 1", peso: 30 },
+          { nombre: "Laboratorio", peso: 30 },
+          { nombre: "Proyecto Final", peso: 40 }
+        ]
+      },
+      "PW-03": {
+        nombre: "Programación Web",
+        evaluaciones: [
+          { nombre: "Parcial 1", peso: 25 },
+          { nombre: "Talleres", peso: 25 },
+          { nombre: "Proyecto Final", peso: 50 }
+        ]
+      }
+    };
+
+    // Datos de ejemplo si no hay nada guardado
+    const DATOS_EJEMPLO = [
+      { estudiante: "Brayan Parra", cursoId: "ISW-01", evaluacion: "Parcial 1", nota: 4.2 },
+      { estudiante: "Brayan Parra", cursoId: "ISW-01", evaluacion: "Proyecto Final", nota: 4.5 },
+      { estudiante: "Brayan Parra", cursoId: "ISW-01", evaluacion: "Talleres", nota: 4.0 },
+      { estudiante: "Nicolas Diaz", cursoId: "ISW-01", evaluacion: "Parcial 1", nota: 4.8 },
+      { estudiante: "Nicolas Diaz", cursoId: "ISW-01", evaluacion: "Proyecto Final", nota: 4.8 },
+      { estudiante: "Edwar", cursoId: "ISW-01", evaluacion: "Parcial 1", nota: 4.3 },
+      { estudiante: "Edwar", cursoId: "ISW-01", evaluacion: "Proyecto Final", nota: 4.3 }
+    ];
+
+    function getNotas() {
+      const guardadas = JSON.parse(localStorage.getItem("notas") || "[]");
+      return guardadas.length > 0 ? guardadas : DATOS_EJEMPLO;
+    }
+
+    function notaBadge(nota) {
+      const n = parseFloat(nota);
+      const clase = n >= 3.5 ? "nota-alta" : n >= 3.0 ? "nota-media" : "nota-baja";
+      return `<span class="nota-badge ${clase}">${n.toFixed(1)}</span>`;
+    }
+
+    function renderNotas() {
+      const estudiante = document.querySelector("#filtroEstudiante").value;
+      const cursoId = document.querySelector("#filtroCurso").value;
+      const curso = CURSOS_PESOS[cursoId];
+      const todasNotas = getNotas();
+
+      const tablaEl = document.querySelector("#tablaNotas");
+      const notaFinalEl = document.querySelector("#notaFinalCard");
+
+      // Filtrar notas del estudiante y curso
+      const notasEst = todasNotas.filter(n => n.estudiante === estudiante && n.cursoId === cursoId);
+
+      // Construir tabla con todas las evaluaciones del curso
+      let filas = "";
+      let sumaNotas = 0;
+      let sumaPesos = 0;
+
+      curso.evaluaciones.forEach(ev => {
+        const registro = notasEst.find(n => n.evaluacion === ev.nombre);
+        if (registro) {
+          sumaNotas += parseFloat(registro.nota) * ev.peso;
+          sumaPesos += ev.peso;
+          filas += `
+            <tr>
+              <td>${ev.nombre}</td>
+              <td>${notaBadge(registro.nota)}</td>
+              <td><strong>${ev.peso}%</strong></td>
+              <td>${(parseFloat(registro.nota) * ev.peso / 100).toFixed(2)}</td>
+            </tr>
+          `;
+        } else {
+          filas += `
+            <tr>
+              <td>${ev.nombre}</td>
+              <td><span style="color:#94a3b8">Pendiente</span></td>
+              <td><strong>${ev.peso}%</strong></td>
+              <td><span style="color:#94a3b8">—</span></td>
+            </tr>
+          `;
+        }
+      });
+
+      tablaEl.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Evaluación</th>
+              <th>Nota</th>
+              <th>Peso</th>
+              <th>Aporte</th>
+            </tr>
+          </thead>
+          <tbody>${filas}</tbody>
+        </table>
+      `;
+
+      // Nota final
+      if (sumaPesos > 0) {
+        const notaFinal = (sumaNotas / sumaPesos).toFixed(2);
+        const aprobado = parseFloat(notaFinal) >= 3.0;
+        const porcentaje = Math.round((sumaPesos / 100) * 100);
+
+        notaFinalEl.innerHTML = `
+          <div class="nota-final-card" style="margin-top:20px;">
+            <div>
+              <div class="label">Nota Final — ${porcentaje}% evaluado</div>
+              <div style="font-size:12px; color:#64748b; margin-top:2px;">${estudiante} · ${curso.nombre}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="valor">${notaFinal}</div>
+              <span class="estado ${aprobado ? 'aprobado' : 'reprobado'}">${aprobado ? '✓ Aprobado' : '✗ Reprobado'}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        notaFinalEl.innerHTML = `
+          <div style="margin-top:16px; padding:14px; background:#f8fafc; border-radius:8px; color:#94a3b8; font-size:14px; text-align:center;">
+            No hay notas registradas para este estudiante en este curso.
+          </div>
+        `;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderNotas();
+      document.querySelector("#filtroEstudiante").addEventListener("change", renderNotas);
+      document.querySelector("#filtroCurso").addEventListener("change", renderNotas);
+    });
+  </script>
+
+</body>
+</html>

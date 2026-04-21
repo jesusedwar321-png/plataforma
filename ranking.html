@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ranking</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="header">
+    <h1>🏆 Ranking de Estudiantes</h1>
+    <span class="user-badge">ADMIN</span>
+  </header>
+
+  <div class="container">
+
+    <aside class="sidebar">
+      <ul>
+        <li><a href="index.html"><span class="icon">🏠</span> Cursos</a></li>
+        <li><a href="estudiante.html"><span class="icon">📊</span> Mis Notas</a></li>
+        <li><a href="ranking.html" class="active"><span class="icon">🏆</span> Ranking</a></li>
+        <li><a href="notas.html"><span class="icon">✏️</span> Registrar Notas</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <h2>Top Estudiantes</h2>
+      <p class="page-subtitle">Clasificación general basada en notas ponderadas.</p>
+
+      <!-- Stats cards -->
+      <div class="stats-grid" id="rankingStats"></div>
+
+      <!-- Tabla de ranking -->
+      <table>
+        <thead>
+          <tr>
+            <th>Puesto</th>
+            <th>Estudiante</th>
+            <th>Promedio</th>
+            <th>Evaluaciones</th>
+          </tr>
+        </thead>
+        <tbody id="rankingBody">
+          <tr>
+            <td colspan="4" style="text-align:center; color:#94a3b8;">Cargando...</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </main>
+
+  </div>
+
+  <script src="js/ranking.js"></script>
+</body>
+</html>
